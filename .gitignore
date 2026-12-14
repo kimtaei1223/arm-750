@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+# 스크립트로 다시 만드는 중간 STL (cad/*_build.py, guide/manual/export_*.py)
+cad/stl/
+cad/_mx_*.scad
+guide/manual/stl/
+guide/*.stl
+# 옛 버전·중복 판 (최종 판은 plates/prusaxl/신청1, imaker_prusaxl, case_prusaxl, arm7_prusaxl)
+plates/bambu/
+plates/prusaxl/신청2_노즐0.4/
+plates/*.stl
+plates/imaker_prusaxl/*.zip
