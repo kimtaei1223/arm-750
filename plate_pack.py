@@ -575,7 +575,7 @@ def form_text(ri, n_req, req, printer, nbytes):
     grams, hours = sum(p["grams"] for p in req), sum(p["hours"] for p in req)
     big = max(req, key=lambda p: p["dims"][0] * p["dims"][1])["dims"]
     notes = [f"{printer}, 노즐 {nz} mm, 층 {layer} mm, 벽 3겹, 채움 15%",
-             "서포트 없이 출력 (맞물린 채 출력되는 부품의 틈새에 서포트가 들어가면 굳어서 돌지 않음)",
+             "자동 서포트 끔 — guide/서포트_요청.png 의 부품(손목 몸체, 모터 전면 엔드벨, 서보 출력 기어)에만 칠하기 서포트. 맞물린 채 출력되는 부품·나사·스프링·기어에는 서포트 금지 (굳어서 돌지 않음)",
              f"STL 1개 = 판 1장 ({len(req)}장), 파일 안 부품 위치·방향 그대로 출력",
              "STL 을 여러 객체로 나누지 말고(객체 분리·자동 배치 금지) 그대로 출력 — 끼워진 채 출력되는 부품이 있고, "
              "일부는 출력 후 끊는 가는 연결 탭으로 이어져 있음 (1회차에 나뉘어 출력되어 다시 만든 부품이 있음)"
