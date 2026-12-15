@@ -13,7 +13,8 @@ import numpy as np
 from matplotlib.patches import Circle, Polygon, Rectangle
 
 HERE = Path(__file__).parent
-URDF = HERE / "arm750.urdf"
+import sys
+URDF = HERE / (sys.argv[1] if len(sys.argv) > 1 else "arm750.urdf")   # python3 verify.py arm750_7ax.urdf (7축)
 
 
 def rot(axis, q):
@@ -110,7 +111,7 @@ def main():
     ax2.set_xlabel("[mm]")
 
     fig.tight_layout()
-    out = HERE / "arm750_layout.png"
+    out = HERE / ("arm750_layout.png" if URDF.name == "arm750.urdf" else URDF.stem + "_layout.png")
     fig.savefig(out, dpi=130)
     print(f"그림 저장: {out.name}")
 

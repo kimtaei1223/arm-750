@@ -483,6 +483,22 @@ module ua_cover(k) {
             cv_bands(v = false);
         }
 }
+// 7축 상완 앞 -Y 채널 덮개 (끝판 위 ~ 팔꿈치 끝). 팔꿈치 모터가 지나는 구멍 + 가운데 45° 리브가 판을 지나는 틈.
+// 상완 뒤 상자는 비틀기 모터 노브·브레이크 해제 링에 손이 닿아야 하므로 덮지 않는다 (전완 뒤와 같은 규칙).
+UF_RIB_Z = function(y) D_ROLL + PLATE + (y - (Y_ROLL - UF_DISC_R + 2));   // 리브 빗변 높이 (y 에서)
+module uf_cover() {
+    y0 = Y_UA_OUT;
+    translate([0, y0, 0]) rotate([90, 0, 0]) mirror([0, 0, 1])  // 로컬 w = +Y (채널 안쪽), (u, v) = (x, z)
+        cv_generic() {
+            intersection() { uf_web2d(); translate([-200, D_ROLL + PLATE]) square([400, 400]); }
+            intersection() { offset(delta = -RIM) uf_web2d(); translate([-200, D_ROLL + PLATE]) square([400, 400]); }
+            union() {
+                offset(delta = CV_MOT) xz_shadow(y0 - CV_T - 1, y0 + CV_LIP[1] + 1) F_R3() motor_R(M17_60, T17);
+                translate([-1.5 - 0.3, 0]) square([3.6, UF_RIB_Z(y0 + CV_LIP[1]) + 0.5]);
+            }
+            cv_bands(v = false);
+        }
+}
 // 전완 앞 +Y 덮개 (z 8..130). 가운데 45° 리브가 아래쪽에서 판을 뚫고 나오므로 틈을 낸다.
 FF_RIB_TOP = FF_DISC_R - 2 + PLATE;           // 리브 빗변: y + z = 51
 module ff_cover() {
@@ -561,6 +577,7 @@ module print_part(name) {
     else if (name == "clamp_pad") clamp_pad();
     else if (name == "cover_ua_lo") translate([0, 0, -(Y_UA_OUT - CV_T)]) rotate([90, 0, 0]) ua_cover(0);
     else if (name == "cover_ua_hi") translate([0, 0, -(Y_UA_OUT - CV_T)]) rotate([90, 0, 0]) ua_cover(1);
+    else if (name == "cover_uf") translate([0, 0, -(Y_UA_OUT - CV_T)]) rotate([90, 0, 0]) uf_cover();
     else if (name == "cover_ff") translate([0, 0, FF_TOP + CV_T]) rotate([-90, 0, 0]) ff_cover();
     else if (name == "cover_wr") translate([0, 0, WR_TOP_Y + CV_T]) rotate([-90, 0, 0]) wr_cover();
     else if (name == "cap_j5") translate([0, 0, -(Y_CHEEK - PLATE - CAP_T)]) rotate([90, 0, 0]) j5_cap();
@@ -569,7 +586,7 @@ module print_part(name) {
 
 /* ================= 조립 장면 (자세 Q) ================= */
 LINKS = ["base_skirt", "base_deck", "clamp_a", "clamp_b", "turret", "upper_arm", "upper_rear", "upper_front", "forearm_rear", "forearm_front", "wrist",
-         "cover_ua_lo", "cover_ua_hi", "cover_ff", "cover_wr", "cap_j5", "arch_0", "arch_90", "arch_180", "arch_270"];   // 아치 덮개는 4자리 모두 검사
+         "cover_ua_lo", "cover_ua_hi", "cover_uf", "cover_ff", "cover_wr", "cap_j5", "arch_0", "arch_90", "arch_180", "arch_270"];   // 아치 덮개는 4자리 모두 검사
 OTHERS = ["desk", "red_j1", "motor_j1", "flange_j1", "red_j2", "motor_j2", "flange_j2", "red_jr", "motor_jr", "flange_jr", "red_j3", "motor_j3",
           "flange_j3", "red_j4", "motor_j4", "flange_j4", "flange_j5", "red_j5", "motor_j5", "red_j6", "motor_j6", "gripper",
           "clamp_screws"];
@@ -618,6 +635,7 @@ module body(n) {
     else if (n == "motor_j6") F_L5() F_R6() motor_R(M17_34, T17);
     else if (n == "cover_ua_lo") { if (AX7 == 0) F_L2() ua_cover(0); }
     else if (n == "cover_ua_hi") { if (AX7 == 0) F_L2() ua_cover(1); }
+    else if (n == "cover_uf") { if (AX7 == 1) F_LR() uf_cover(); }
     else if (n == "cover_ff") F_L4() ff_cover();
     else if (n == "cover_wr") F_L5() wr_cover();
     else if (n == "cap_j5") F_L4() j5_cap();
@@ -691,11 +709,11 @@ module scene() {
         paint("pads", "DimGray") translate([CL_SCREW_X, 0, -DESK_T - PAD_T]) clamp_pad();
     }
     if (STAGE >= 4 && SOLO == "") {
-        color("#e4e4e8") for (n = ["cover_ua_lo", "cover_ua_hi", "cover_ff", "cap_j5"]) body(n);
+        color("#e4e4e8") for (n = ["cover_ua_lo", "cover_ua_hi", "cover_uf", "cover_ff", "cap_j5"]) body(n);
         color("#f07020") body("cover_wr");
         color("#e4e4e8") for (a = ARCH_CV_AT) arch_cover(a);
     }
-    if (SOLO != "") { if (in_list(SOLO, ["cover_ua_lo", "cover_ua_hi", "cover_ff", "cap_j5", "cover_wr", "desk"])) body(SOLO);
+    if (SOLO != "") { if (in_list(SOLO, ["cover_ua_lo", "cover_ua_hi", "cover_uf", "cover_ff", "cap_j5", "cover_wr", "desk"])) body(SOLO);
                       if (SOLO == "arch") for (a = ARCH_CV_AT) arch_cover(a); }
     if (CASE == 0 && SOLO == "") color("#a07850", 0.35) body("desk");
 }
@@ -742,6 +760,7 @@ module seat(n) {
     else if (n == "seat7_jr_flange") intersection() { F_OR() translate([0, 0, s]) red_flange_O(RED_S); upper_front(); }
     else if (n == "seat7_j3_housing") intersection() { F_R3() translate([0, 0, -s]) red_housing(RED_S); upper_front(); }
     else if (n == "seat7_j3_motor") intersection() { F_R3() translate([0, 0, s]) motor_R(M17_60, T17); upper_front(); }
+    else if (n == "seat7_cover_uf") intersection() { translate([0, s, 0]) uf_cover(); upper_front(); }
 }
 
 module bolt_schedule() {
@@ -770,7 +789,7 @@ module bolt_schedule() {
 GROUPS = [["desk", "base_skirt", "base_deck", "clamp_a", "clamp_b", "clamp_screws", "red_j1", "motor_j1", "arch_0", "arch_90", "arch_180", "arch_270"],
           ["flange_j1", "turret", "red_j2", "motor_j2"],
           ["flange_j2", "upper_arm", "cover_ua_lo", "cover_ua_hi", "upper_rear", "red_jr", "motor_jr"],
-          ["flange_jr", "upper_front", "red_j3", "motor_j3"],
+          ["flange_jr", "upper_front", "cover_uf", "red_j3", "motor_j3"],
           ["flange_j3", "forearm_rear", "red_j4", "motor_j4"],
           ["flange_j4", "forearm_front", "cover_ff", "cap_j5", "flange_j5"],
           ["red_j5", "wrist", "cover_wr", "motor_j5", "red_j6", "motor_j6", "gripper"]];   // J5 하우징은 손목 쪽

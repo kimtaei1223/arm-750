@@ -1,0 +1,207 @@
+<?xml version="1.0"?>
+<!--
+  ARM-750 7축 업그레이드 (cad/arm.scad AX7 = 1): 상완에 비틀기 관절(joint3)을 넣은 기구학 골격 모델 (RViz / MoveIt 확인용)
+  - 관절 이름: joint1 베이스, joint2 어깨, joint3 상완 비틀기(새 축), joint4 팔꿈치, joint5 전완 비틀기, joint6 손목 피치, joint7 손목 롤
+  - 비틀기 축은 상완 중심선이 아니라 y = -144 mm 를 지난다 (상완이 바깥으로 비켜 있음) -> joint3 을 돌리면 팔꿈치가 그 축을 돈다.
+    joint3 = 0 이면 6축 모델(arm750.urdf)과 같은 자세.
+  - 영점 자세: 모든 링크가 +Z(위)로 곧게 선 자세
+  - J2 = +90° 이면 팔이 +X로 수평하게 뻗고, TCP가 J2 축에서 750 mm 지점
+  - 치수·질량은 sizing.py 와 같은 값. 외형(visual)은 박스·실린더 근사.
+-->
+<robot name="arm750_7ax">
+
+  <material name="pla_grey"><color rgba="0.75 0.75 0.78 1"/></material>
+  <material name="pla_orange"><color rgba="0.95 0.45 0.10 1"/></material>
+
+  <!-- 책상 위 고정 베이스 (스커트 Ø200 + J1 감속기, 높이 160 — cad/arm.scad) -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.08"/>
+      <geometry><cylinder radius="0.10" length="0.16"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.05"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.0053" iyy="0.0053" izz="0.0075" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J1: 베이스 요 회전 -->
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.16"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.967" upper="2.967" effort="11.4" velocity="1.57"/>
+  </joint>
+
+  <!-- 어깨 터렛 (J2 액추에이터 포함) -->
+  <link name="link1">
+    <visual>
+      <origin xyz="0 0 0.08"/>
+      <geometry><box size="0.20 0.17 0.16"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.08"/>
+      <mass value="2.2"/>
+      <inertia ixx="0.0100" iyy="0.0120" izz="0.0126" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J2: 어깨 피치 -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.08"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.007" upper="2.007" effort="36.5" velocity="1.047"/>
+  </joint>
+
+  <!-- 상완 뒤 (J2 출력 ~ 비틀기 출력면 110 mm) + 비틀기 J3 액추에이터 (NEMA17-60 + 1:60) -->
+  <link name="link2">
+    <visual>
+      <origin xyz="0 -0.120 0.05"/>
+      <geometry><box size="0.10 0.10 0.12"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 -0.130 0.06"/>
+      <mass value="1.30"/>
+      <inertia ixx="0.0030" iyy="0.0030" izz="0.0020" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J3: 상완 비틀기 (새 축, 상완 방향 = z, y = -144 mm 를 지남) -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 -0.144 0.11"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.967" upper="2.967" effort="13.4" velocity="0.785"/>
+  </joint>
+
+  <!-- 상완 앞 (비틀기 출력면 ~ 팔꿈치 축 190 mm) + 팔꿈치 J4 액추에이터 -->
+  <link name="link3">
+    <visual>
+      <origin xyz="0 0.10 0.10"/>
+      <geometry><box size="0.10 0.05 0.20"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0.10 0.15"/>
+      <mass value="1.40"/>
+      <inertia ixx="0.0060" iyy="0.0060" izz="0.0015" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J4: 팔꿈치 피치 (6축의 J3) -->
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0 0.144 0.19"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.443" upper="2.443" effort="12.5" velocity="1.047"/>
+  </joint>
+
+  <!-- 전완 뒤쪽 (J3 출력 ~ J4 출력 플랜지, 100 mm) + J4 액추에이터 -->
+  <link name="link4">
+    <visual>
+      <origin xyz="0 0 0.05"/>
+      <geometry><box size="0.10 0.11 0.10"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.07"/>
+      <mass value="0.7"/>
+      <inertia ixx="0.0013" iyy="0.0013" izz="0.0013" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J5: 전완 롤 -->
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0 0 0.10"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.142" upper="3.142" effort="3.3" velocity="2.094"/>
+  </joint>
+
+  <!-- 전완 앞쪽 (J4 출력 ~ J5 축, 200 mm) + J5 액추에이터 -->
+  <link name="link5">
+    <visual>
+      <origin xyz="0 0 0.10"/>
+      <geometry><box size="0.06 0.05 0.20"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.1475"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.0040" iyy="0.0040" izz="0.0005" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J6: 손목 피치 -->
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0 0 0.20"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.094" upper="2.094" effort="3.3" velocity="2.094"/>
+  </joint>
+
+  <!-- 손목 몸체 + J6 액추에이터 -->
+  <link name="link6">
+    <visual>
+      <origin xyz="0 0 0.025"/>
+      <geometry><box size="0.08 0.08 0.05"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.05"/>
+      <mass value="0.30"/>
+      <inertia ixx="0.0003" iyy="0.0003" izz="0.0003" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- J7: 손목 롤 -->
+  <joint name="joint7" type="revolute">
+    <parent link="link6"/>
+    <child link="link7"/>
+    <origin xyz="0 0 0.05"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.142" upper="3.142" effort="1.3" velocity="3.142"/>
+  </joint>
+
+  <!-- J6 회전자 + 그리퍼 -->
+  <link name="link7">
+    <visual>
+      <origin xyz="0 0 0.02"/>
+      <geometry><cylinder radius="0.0315" length="0.04"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.07"/>
+      <mass value="0.30"/>
+      <inertia ixx="0.0004" iyy="0.0004" izz="0.0002" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- 툴 플랜지 (J5 축에서 90 mm) -->
+  <joint name="flange_joint" type="fixed">
+    <parent link="link7"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.04"/>
+  </joint>
+  <link name="tool0"/>
+
+  <!-- 그리퍼 끝 TCP (플랜지에서 60 mm) -->
+  <joint name="tcp_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="tcp"/>
+    <origin xyz="0 0 0.06"/>
+  </joint>
+  <link name="tcp"/>
+
+</robot>

@@ -19,8 +19,8 @@ HERE = Path(__file__).parent
 SCAD = HERE / "arm.scad"
 OUT = HERE / "stl" / "arm7"
 AX = ["-D", "AX7=1", "-D", "BUMP=0"]
-PARTS = [("upper_rear", "상완 뒤 (J2 쪽 웹이 바닥)"), ("upper_front", "상완 앞 (팔꿈치 웹이 바닥)")]
-SEATS = ["seat7_j2_flange", "seat7_jr_housing", "seat7_jr_motor", "seat7_jr_flange", "seat7_j3_housing", "seat7_j3_motor"]
+PARTS = [("upper_rear", "상완 뒤 (J2 쪽 웹이 바닥)"), ("upper_front", "상완 앞 (팔꿈치 웹이 바닥)"), ("cover_uf", "상완 앞 덮개 (바깥면이 바닥)")]
+SEATS = ["seat7_j2_flange", "seat7_jr_housing", "seat7_jr_motor", "seat7_jr_flange", "seat7_j3_housing", "seat7_j3_motor", "seat7_cover_uf"]
 # 자세: [J1, J2, 팔꿈치, 전완 비틀기, 손목] + 상완 비틀기 QR  (6축 검사 자세 + 비틀기를 돌린 자세)
 POSES = [("영점", [0, 0, 0, 0, 0], 0), ("영점, 비틀기 90", [0, 0, 0, 0, 0], 90), ("영점, 비틀기 -90", [0, 0, 0, 0, 0], -90),
          ("영점, 비틀기 170", [0, 0, 0, 0, 0], 170), ("수평 뻗음", [45, 90, -90, 90, 60], 0), ("수평 뻗음, 비틀기 90", [45, 90, -90, 90, 60], 90),
@@ -86,7 +86,7 @@ def main():
 # ---------------------------------------------------------------------------
 S = HERE / "stl"
 KIT = [  # (STL, 수량, 이름, 뒤집기)
-    (OUT / "upper_rear.stl", 1, "상완 뒤", False), (OUT / "upper_front.stl", 1, "상완 앞", False),
+    (OUT / "upper_rear.stl", 1, "상완 뒤", False), (OUT / "upper_front.stl", 1, "상완 앞", False), (OUT / "cover_uf.stl", 1, "상완 앞 덮개", False),
     (S / "cycloid_j3/housing.stl", 1, "J3 감속기 하우징", False), (S / "cycloid_j3/cover.stl", 1, "J3 감속기 덮개", False),
     (S / "cycloid_j3/flange.stl", 1, "J3 감속기 출력 플랜지", False), (S / "cycloid_j3/disc_a.stl", 1, "J3 원판 A", False),
     (S / "cycloid_j3/disc_b.stl", 1, "J3 원판 B", False), (S / "cycloid_j3/outer_race.stl", 2, "J3 외륜 반쪽", False),

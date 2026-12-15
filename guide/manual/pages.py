@@ -13,13 +13,14 @@ from PIL import Image
 import pages_arm as pa
 import pages_sub as ps
 import pages_bolt as pb
+import pages_arm7 as p7
 from mlib import Page, fig, center, PW, NEW, OLD, RED, DARK, font
 from raster import badge
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = HERE / "out"
-TOTAL = 18
+TOTAL = 19
 
 
 def cover(no):
@@ -39,8 +40,9 @@ def cover(no):
     toc = [("1", "표지 · 공구"), ("2", "전체 순서 · 부품 정리 · 관절 이름"), ("3", "나사 조이기 ① 종류 · 렌치 · 조이는 법"),
            ("4", "나사 조이기 ② 볼트 길 · 대각선 순서"), ("5", "모형 모터 ① 속 부품"), ("6", "모형 모터 ② 닫기"),
            ("7", "자세 유지 브레이크"), ("8", "감속기 — 부품과 순서"), ("9", "감속기 — 쌓기 6단계"), ("10", "J6 유성기어 · 빠른 교체 결합부"),
-           ("11", "그리퍼 · 서보 모형"), ("12", "팔 ① 베이스 · J1"), ("13", "팔 ② 어깨 J2 · 상완"), ("14", "팔 ③ 팔꿈치 J3 · 전완 J4"),
-           ("15", "팔 ④ 손목 J5 · J6 · 그리퍼"), ("16", "팔 ⑤ 덮개 · 책상 고정 · 처음 움직이기"), ("17", "부록 ① 볼트·너트 목록"), ("18", "부록 ② 부품이 있는 판")]
+           ("11", "그리퍼 · 서보 모형"), ("12", "팔 ① 베이스 · J1"), ("13", "팔 ② 어깨 J2 · 상완"), ("14", "7축만: 상완 비틀기 J3"),
+           ("15", "팔 ③ 팔꿈치 J3 · 전완 J4"), ("16", "팔 ④ 손목 J5 · J6 · 그리퍼"), ("17", "팔 ⑤ 덮개 · 책상 고정 · 처음 움직이기"),
+           ("18", "부록 ① 볼트·너트 목록"), ("19", "부록 ② 부품이 있는 판")]
     for i, (n, t) in enumerate(toc):
         p.d.text((1000, y + 10 + i * 46), f"{n:>3}  {t}", font=font(27), fill=DARK)
     y += 10 + len(toc) * 46 + 30
@@ -56,7 +58,7 @@ def cover(no):
 def overview(no):
     p = Page("전체 순서 · 볼트 요령 · 손질", "작은 묶음(모터·브레이크·그리퍼)을 먼저 만들고, 팔은 아래(베이스)에서 위(그리퍼)로 쌓는다", no)
     flow = [("부품 정리\n나사 요령", "2-4"), ("모형 모터 6\n+ 브레이크 4", "5-7"), ("서보·그리퍼", "11"), ("베이스·J1", "12"), ("어깨 J2", "13"),
-            ("J3 · J4", "14"), ("손목 J5 · J6", "15"), ("결합부·그리퍼", "10·15"), ("덮개·고정·점검", "16")]
+            ("J3 · J4", "15"), ("손목 J5 · J6", "16"), ("결합부·그리퍼", "10·16"), ("덮개·고정·점검", "17")]
     bw, gap, y0 = 230, 28, 160
     for i, (t, pg) in enumerate(flow):
         x = 40 + i * (bw + gap)
@@ -117,17 +119,21 @@ def bolts(no):
     rows = fb.schedule()
     rows = [r if r[0] != "그리퍼 어댑터-툴 플랜지" else ("결합부 J6 판-툴 플랜지", *r[1:]) for r in rows]
     rows = [r if r[0] != "그리퍼 어댑터-본체" else ("그리퍼 도구 판-본체", *r[1:]) for r in rows]
-    rows += [("결합부 손잡이 나사 + 너트", 5, 14, 1, 1)]
+    rows += [("결합부 손잡이 나사 + 너트", 5, 14, 1, 1),
+             ("7축만: J3 비틀기 감속기 고정", 5, 48, 6, 6), ("7축만: J3 비틀기 모터", 3, 13, 4, 0), ("7축만: J3 출력-상완 앞", 5, 10, 4, 4),
+             ("7축만: 브레이크 고정 (J3 비틀기)", 3, 31.5, 4, 0), ("7축만: 브레이크 해제 (J3 비틀기)", 3, 22, 2, 0)]
     half = (len(rows) + 1) // 2
     for k, part in enumerate([rows[:half], rows[half:]]):
         x = 40 + k * 1180
         t = [["용도", "볼트", "개수", "너트"]] + [[n, f"M{m} x {l:g}", f"{q}", f"{nu}" if nu else "-"] for n, m, l, q, nu in part]
         p.table(x, 160, [560, 220, 150, 150], t, size=25, rh=48)
     tb, tn = defaultdict(int), defaultdict(int)
-    for _, m, l, q, nu in rows:
+    for n_, m, l, q, nu in rows:
+        if n_.startswith("7축만"): continue
         tb[(m, l)] += q; tn[m] += nu
-    s = "합계 — " + ", ".join(f"M{m}x{l:g} {q}" for (m, l), q in sorted(tb.items())) + "  /  너트 " + ", ".join(f"M{m} {q}" for m, q in sorted(tn.items()))
-    p.text(40, 160 + 48 * (half + 1) + 30, [s, "책상 클램프: M8x90 나사 2 + M8 너트 2 + 패드 2 (클램프 묶음)."], size=24, width=PW - 100)
+    s = "6축 합계 — " + ", ".join(f"M{m}x{l:g} {q}" for (m, l), q in sorted(tb.items())) + "  /  너트 " + ", ".join(f"M{m} {q}" for m, q in sorted(tn.items()))
+    p.text(40, 160 + 48 * (half + 1) + 30, [s, "7축으로 만들면 위 '7축만' 5줄을 더한다: M5x48 6, M3x13 4, M5x10 4, M3x31.5 4, M3x22 2, 너트 M5 10 (판 ARM7_2of2 에 들어 있음).",
+                                            "책상 클램프: M8x90 나사 2 + M8 너트 2 + 패드 2 (클램프 묶음)."], size=24, width=PW - 100)
     return p
 
 
@@ -147,12 +153,13 @@ def plates(no):
                                                for g, (a, b) in sorted(where.items())]
     half = (len(rows) + 1) // 2
     p.table(40, 160, [520, 260, 300], rows[:half], size=24, rh=46)
-    p.table(1240, 160, [520, 260, 300], [rows[0]] + rows[half:], size=24, rh=46)
+    y = p.table(1240, 160, [520, 260, 300], [rows[0]] + rows[half:], size=24, rh=46)
+    p.text(1240, y + 30, ["#7축 추가 부품", "plates/arm7_prusaxl/ 의 판 2장 (ARM7_1of2, ARM7_2of2) — 들어 있는 부품은 같은 폴더 목록.txt"], size=24, width=1100)
     return p
 
 
 PAGES = [cover, overview, pb.bolts1, pb.bolts2, ps.motor1, ps.motor2, ps.brake, ps.reducer1, ps.reducer2, ps.j6qc, ps.gripper,
-         pa.base, pa.shoulder, pa.elbow, pa.wrist, pa.finish, bolts, plates]
+         pa.base, pa.shoulder, p7.roll, pa.elbow, pa.wrist, pa.finish, bolts, plates]
 
 
 def main():

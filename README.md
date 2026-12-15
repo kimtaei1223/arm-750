@@ -22,15 +22,38 @@
 | 보관·휴대 상자 | 접은 팔이 통째로 들어가는 37 x 36 x 62 cm 상자 (8조각) |
 | 7축 업그레이드 | 상완을 '상완 뒤 + 비틀기 관절(J3) + 상완 앞'으로 교체 (`AX7 = 1`) |
 
+## 6축 / 7축 고르기
+
+같은 설계 파일 하나로 두 버전을 만듭니다. 베이스·터렛·J2·전완·손목·그리퍼·보관 상자는 공통이고, **상완만** 다릅니다.
+
+| | 6축 (기본) | 7축 (업그레이드) |
+|---|---|---|
+| 상완 | `upper_arm` 한 덩어리 + 덮개 2 | `upper_rear` + J3 비틀기 관절 + `upper_front` + 덮개 1 |
+| 설계 스위치 | `cad/arm.scad` 의 `AX7 = 0` | `AX7 = 1` (명령줄 `-D AX7=1`, 비틀기 각도는 `QR`) |
+| 출력 판 | `plates/prusaxl/신청1_노즐0.4/` + `plates/imaker_prusaxl/` | 6축 판 전부 + `plates/arm7_prusaxl/` 2장 (6축 상완·상완 덮개 2개는 쓰지 않음) |
+| 검사 | `python3 arm_build.py --checks` | `python3 arm7_build.py --checks` |
+| 로봇 모델 | `arm750.urdf` | `arm750_7ax.urdf` |
+| 조립 설명서 | 13쪽 3단계 (상완) | 13쪽 3단계 대신 14쪽 '7축으로 만들 때만' |
+
+- 7축에서는 관절 이름이 하나씩 밀립니다: J3 상완 비틀기(새 축), J4 팔꿈치, J5 전완 비틀기, J6 손목 꺾기, J7 손목 회전.
+- 비틀기 축은 상완 중심선이 아니라 144 mm 바깥을 지나므로, J3 를 돌리면 팔꿈치가 그 축을 따라 돕니다. J3 = 0° 이면 6축과 같은 자세입니다.
+- 도달 거리 750 mm, 보관 상자는 두 버전 모두 같습니다. 7축은 출력이 약 0.74 kg 더 듭니다.
+
+```bash
+openscad -D 'PART="assembly"' -D AX7=1 -D 'QR=60' -o arm7.png cad/arm.scad   # 7축 조립 그림
+python3 verify.py arm750_7ax.urdf                                              # 7축 순기구학·도달 거리
+```
+
 ## 폴더
 
 - `cad/` — OpenSCAD 설계 원본과 빌드·검사 스크립트 (`*_build.py`)
   - `arm.scad` 팔 구조, `cycloid_*.scad` 감속기, `planetary_j6.scad`, `motor_core.scad` + `nema*.scad` 모형 모터, `gripper.scad`, `toolchanger.scad`, `case.scad`, `fasteners.scad`
 - `plates/` — 바로 출력할 수 있는 판 STL (Prusa XL 360 x 360, 노즐 0.4)
-  - `prusaxl/신청1_노즐0.4/` 1회차 5장, `imaker_prusaxl/` 2회차 8장, `case_prusaxl/` 상자 8장, `arm7_prusaxl/` 7축 추가 2장
+  - `prusaxl/신청1_노즐0.4/` 1회차 5장, `imaker_prusaxl/` 2회차 8장, `case_prusaxl/` 상자 8장, `arm7_prusaxl/` 7축 추가 2장 (상완 앞 덮개 포함)
 - `guide/` — 조립 설명서(`ARM-750_조립설명서.pdf`), 그림, 구매 목록
 - `arm7/` — 7축 개념·검산·요약 그림
-- `sizing.py`, `verify.py`, `mockup.py`, `plate_pack.py` — 치수·토크 계산, 검증, 부품표, 판 배치
+- `arm750.urdf` (6축), `arm750_7ax.urdf` (7축) — 기구학 모델 (RViz·MoveIt 확인용)
+- `sizing.py`, `verify.py`, `mockup.py`, `plate_pack.py` — 치수·토크 계산, 순기구학 검증, 부품표, 판 배치
 
 ## 다시 만들기
 
@@ -47,7 +70,8 @@ python3 gripper_build.py    # 그리퍼·서보 모형
 python3 fasteners_build.py  # 볼트·너트
 python3 arm_build.py        # 팔 구조 + 간섭·볼트·접촉 검사
 python3 case_build.py       # 보관 상자 + 판
-python3 arm7_build.py       # 7축 업그레이드 검사
+python3 arm7_build.py       # 7축 업그레이드 부품 + 검사
+python3 arm7_build.py --plates  # 7축 추가 출력 판
 ```
 
 ## 출력할 때
