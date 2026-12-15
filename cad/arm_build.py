@@ -154,7 +154,18 @@ def stage_sheets():
         print(f"  arm_stage{k}.png: OK")
 
 
+def ensure_qc():
+    """빠른 교체 결합부 판 (toolchanger.scad qc_plates) — arm.scad 조립 장면·간섭 검사가 불러 쓴다 (QC = 1)."""
+    out = HERE / "stl" / "toolchanger" / "qc_plates.stl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["openscad", "--backend=manifold", "-D", 'PART="qc_plates"', "-o", str(out), str(HERE / "toolchanger.scad")],
+                       capture_output=True, text=True, cwd=HERE)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError("qc_plates 만들기 실패 (gripper_build.py 를 먼저 돌렸는지 확인)\n" + r.stderr[-400:])
+
+
 def main():
+    ensure_qc()
     STL_DIR.mkdir(parents=True, exist_ok=True)
     if "--checks" not in sys.argv:
         print("== 부품 STL (출력 방향) ==")

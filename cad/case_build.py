@@ -279,7 +279,20 @@ def checks():
     return ok
 
 
+def ensure_stow():
+    """접은 팔 (arm.scad CASE=1, 보관 자세) — 상자 안 간섭·거리 검사가 불러 쓴다. 팔 부품 STL 이 먼저 있어야 함 (README 순서)."""
+    out = HERE / "stl" / "case" / "arm_stow.stl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    q = echo_vals(["STOW_Q"])["STOW_Q"]
+    r = subprocess.run(["openscad", "--backend=manifold", "-D", 'PART="assembly"', "-D", "CASE=1", "-D", "STAGE=4",
+                        "-D", f"Q=[{','.join(str(v) for v in q)}]", "-o", str(out), str(HERE / "arm.scad")],
+                       capture_output=True, text=True, cwd=HERE)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError("접은 팔 STL 만들기 실패\n" + r.stderr[-400:])
+
+
 def main():
+    ensure_stow()
     ok = True
     if "--checks" not in sys.argv:
         print("== 부품 (출력 방향) ==")

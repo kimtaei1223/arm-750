@@ -99,7 +99,7 @@ def main():
                   f"{bed_fit(tri)[0]:11s} {note}")
         print(f"  합계 {sum(tot.values()):.0f} g (노즐 0.4: {tot['0.4']:.0f} g, 0.25: {tot['0.25']:.0f} g), "
               f"약 {sum(tot.values()) / GRAMS_PER_HOUR:.1f} 시간")
-        for part in ("asm_gripper", "asm_g_frame", "asm_g_servo", "asm_g_move"):   # arm.scad 조립 장면·검사용 (손가락 사이 30)
+        for part in ("asm_gripper", "asm_g_frame", "asm_g_servo", "asm_g_move", "asm_g_body"):   # asm_g_body: 빠른 교체 결합부용 (어댑터 없이)   # arm.scad 조립 장면·검사용 (손가락 사이 30)
             openscad(part, STL_DIR / f"{part}.stl", ["-D", "GAP=30"], scad=SCAD)
     ok = run_checks()
     if "--checks" not in sys.argv:
